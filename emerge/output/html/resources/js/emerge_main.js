@@ -368,6 +368,10 @@ function startWithGraph(graphType, chargeForce = currentChargeForce, linkDistanc
     resetSimulationData()
     
     currentGraph = JSON.parse(JSON.stringify(graphData[graphType]['graph']))
+    // networkx >= 3.6 stores edges under 'edges'; the frontend expects 'links'
+    if (!currentGraph.links && Array.isArray(currentGraph.edges)) {
+        currentGraph.links = currentGraph.edges
+    }
     statistics = graphData[graphType]['statistics']
     overall_metric_results = graphData[graphType]['overall_metric_results']
     clusterMetricsMap = graphData[graphType]['cluster_metrics_map']

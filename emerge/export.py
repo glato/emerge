@@ -260,7 +260,13 @@ class D3Exporter:
         for _, graph_representation in graph_representations.items():
 
             graph = graph_representation.digraph
-            data = json_graph.node_link_data(graph)
+            # networkx >= 3.6 changed the default edge key from 'links' to 'edges',
+            # but the D3 frontend and the exported JSON format expect 'links'.
+            try:
+                data = json_graph.node_link_data(graph, edges="links")
+            except TypeError:
+                # networkx < 3.4 does not support the 'edges' keyword yet
+                data = json_graph.node_link_data(graph)
 
             # write data into a json file
             target_export_file_path = export_dir + \
